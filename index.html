@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Issy &amp; Kaedon's Wedding Photos</title>
+<style>
+  :root {
+    --cream: #f6f1ea;
+    --card: #fffdf9;
+    --line: #e3d8c8;
+    --ink: #3b2f27;
+    --label: #7a5f4b;
+    --accent: #5b4636;
+    --good: #4f7a4f;
+    --bad: #a54a3f;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--cream);
+    color: var(--ink);
+    font-family: Georgia, "Times New Roman", serif;
+    line-height: 1.5;
+  }
+  .topbar { text-align: center; padding: 14px 18px 0; font-size: 14px; letter-spacing: 0.08em; }
+  .topbar a { color: var(--label); text-decoration: none; border-bottom: 1px solid var(--line); padding-bottom: 2px; }
+  .topbar a:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  main { max-width: 980px; margin: 0 auto; padding: 24px 16px 56px; text-align: center; }
+  .card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 28px 22px;
+    box-shadow: 0 6px 24px rgba(91, 70, 54, 0.08);
+    max-width: 640px;
+    margin: 0 auto 24px;
+  }
+  .label { color: var(--label); font-size: 14px; letter-spacing: 0.25em; text-transform: uppercase; margin: 0 0 10px; }
+  h1 { font-size: 30px; line-height: 1.2; margin: 0 0 12px; font-weight: normal; }
+  h2 { font-size: 22px; font-weight: normal; margin: 8px 0 12px; }
+  p { margin: 0 0 14px; }
+  .small { font-size: 14px; color: var(--label); }
+  hr { border: 0; border-top: 1px solid var(--line); margin: 20px auto; width: 60%; }
+  input[type=text] {
+    width: 100%; max-width: 320px; padding: 12px 14px; font: inherit;
+    border: 1px solid var(--line); border-radius: 8px; background: #fff;
+    text-align: center; margin-bottom: 12px;
+  }
+  button, .btn { font: inherit; cursor: pointer; }
+  .btn {
+    display: inline-block; background: var(--accent); color: var(--cream); border: 0;
+    border-radius: 999px; padding: 13px 30px; margin: 6px; letter-spacing: 0.04em;
+  }
+  .btn:hover { filter: brightness(1.15); }
+  .btn.ghost { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  .btn.small { padding: 7px 16px; font-size: 14px; }
+  .err { color: var(--bad); min-height: 22px; font-style: italic; }
+  .queue { text-align: left; margin: 14px auto 0; max-width: 460px; font-size: 15px; }
+  .queue div { display: flex; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--line); }
+  .queue .ok { color: var(--good); }
+  .queue .bad { color: var(--bad); }
+  .bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; margin: 12px auto 0; max-width: 460px; }
+  .bar > div { height: 100%; width: 0; background: var(--accent); transition: width 0.3s; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; margin-top: 14px; }
+  .tile { padding: 0; border: 0; background: var(--line); border-radius: 8px; overflow: hidden; aspect-ratio: 1 / 1; position: relative; }
+  .tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .tile .by {
+    position: absolute; left: 0; right: 0; bottom: 0; padding: 14px 6px 4px;
+    font-size: 12px; color: #fff; text-align: left;
+    background: linear-gradient(transparent, rgba(0,0,0,0.55));
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .empty { color: var(--label); font-style: italic; padding: 30px 0; }
+  .lightbox {
+    position: fixed; inset: 0; background: rgba(20, 14, 10, 0.94); z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px;
+  }
+  .lightbox img { max-width: 100%; max-height: 82vh; border-radius: 6px; }
+  .lightbox .cap { color: #f6f1ea; margin-top: 10px; font-size: 15px; }
+  .lightbox button {
+    position: absolute; background: rgba(255,255,255,0.14); color: #fff; border: 0;
+    width: 46px; height: 46px; border-radius: 50%; font-size: 24px; line-height: 1;
+  }
+  .lightbox .close { top: 14px; right: 14px; }
+  .lightbox .prev { left: 10px; top: 50%; }
+  .lightbox .next { right: 10px; top: 50%; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<header class="topbar"><a id="back" href="https://therobustellinis.com">&larr; Back to the wedding site</a></header>
+<main id="app"></main>
+
+<script>
+/* ==========================================================
+   SETTINGS
+   ========================================================== */
+var SITE_URL = "https://therobustellinis.com";
+
+/* Paste your Google Apps Script web address between the quotes. */
+var SCRIPT_URL = "https://script.google.com/macros/s/AKfycby9itCcZmt1qJJysp8c-6MTve6LLMX3DKbc20FXmuz1HAybLMEBRLoWsbHP-zrDNVC08g/exec";
+
+var MAX_SIDE = 2000;        // photos are shrunk to this many pixels on the long side
+var JPEG_QUALITY = 0.85;
+var MAX_TRIES = 3;          // tries per photo before it is marked failed
+var PARALLEL = 2;           // photos uploaded at the same time
+var REFRESH_SECONDS = 15;   // how often the gallery checks for new photos
+
+/* ==========================================================
+   CODE (you shouldn't need to change anything below)
+   ========================================================== */
+var app = document.getElementById("app");
+document.getElementById("back").href = SITE_URL;
+
+var state = { name: "", code: "", photos: [], shown: {}, uploading: 0, timer: null, lbIndex: -1 };
+
+function el(tag, attrs) {
+  var e = document.createElement(tag);
+  attrs = attrs || {};
+  for (var k in attrs) {
+    if (k === "class") e.className = attrs[k];
+    else if (k.indexOf("on") === 0) e.addEventListener(k.slice(2), attrs[k]);
+    else e.setAttribute(k, attrs[k]);
+  }
+  for (var i = 2; i < arguments.length; i++) e.append(arguments[i]);
+  return e;
+}
+
+function store(key, val) { try { localStorage.setItem(key, val); } catch (e) {} }
+function recall(key) { try { return localStorage.getItem(key) || ""; } catch (e) { return ""; } }
+function forget(key) { try { localStorage.removeItem(key); } catch (e) {} }
+
+document.getElementById("back").addEventListener("click", function (e) {
+  if (state.uploading > 0 && !window.confirm("Photos are still uploading. Leave anyway?")) e.preventDefault();
+});
+window.addEventListener("beforeunload", function (e) {
+  if (state.uploading > 0) { e.preventDefault(); e.returnValue = ""; }
+});
+
+/* ---------- talking to Google ---------- */
+function api(params) {
+  var q = Object.keys(params).map(function (k) { return k + "=" + encodeURIComponent(params[k]); }).join("&");
+  var sep = SCRIPT_URL.indexOf("?") > -1 ? "&" : "?";
+  return fetch(SCRIPT_URL + sep + q + "&t=" + Date.now()).then(function (r) { return r.json(); });
+}
+
+function thumb(id, size) { return "https://drive.google.com/thumbnail?id=" + encodeURIComponent(id) + "&sz=w" + size; }
+function thumbAlt(id, size) { return "https://lh3.googleusercontent.com/d/" + encodeURIComponent(id) + "=w" + size; }
+
+/* ---------- gate screen ---------- */
+function showGate(message) {
+  clearInterval(state.timer);
+  app.textContent = "";
+  var nameIn = el("input", { type: "text", maxlength: "30", placeholder: "Your first name", "aria-label": "Your first name" });
+  var codeIn = el("input", { type: "text", placeholder: "Wedding passcode", autocapitalize: "off", autocomplete: "off", "aria-label": "Wedding passcode" });
+  var err = el("div", { class: "err" }, message || "");
+  nameIn.value = recall("wp-name");
+  codeIn.value = recall("wp-code");
+  var go = el("button", { class: "btn", onclick: function () { enter(nameIn.value, codeIn.value, err, go); } }, "Continue");
+  codeIn.addEventListener("keydown", function (e) { if (e.key === "Enter") go.click(); });
+
+  app.append(el("div", { class: "card" },
+    el("p", { class: "label" }, "Wedding Photos"),
+    el("h1", {}, "Share Your Photos"),
+    el("p", {}, "Add your photos from Issy & Kaedon's wedding and see everyone else's as the night goes on."),
+    el("hr"),
+    nameIn, el("br"), codeIn, err,
+    el("div", {}, go),
+    el("p", { class: "small" }, "The passcode is on your table card and the welcome sign.")
+  ));
+}
+
+function enter(name, code, err, btn) {
+  name = (name || "").trim();
+  code = (code || "").trim();
+  if (!SCRIPT_URL) { err.textContent = "This page isn't set up yet."; return; }
+  if (!name) { err.textContent = "Please enter your first name."; return; }
+  if (!code) { err.textContent = "Please enter the passcode."; return; }
+  err.textContent = "";
+  btn.disabled = true;
+  btn.textContent = "Checking...";
+  api({ action: "list", code: code }).then(function (res) {
+    if (!res.ok) {
+      err.textContent = "That passcode didn't work. Check your table card and try again.";
+      btn.disabled = false; btn.textContent = "Continue";
+      return;
+    }
+    state.name = name; state.code = code;
+    store("wp-name", name); store("wp-code", code);
+    showMain(res);
+  }).catch(function () {
+    err.textContent = "Couldn't connect. Check your signal and try again.";
+    btn.disabled = false; btn.textContent = "Continue";
+  });
+}
+
+/* ---------- main screen ---------- */
+var ui = {};
+
+function showMain(firstList) {
+  app.textContent = "";
+  state.photos = []; state.shown = {};
+
+  ui.input = el("input", { type: "file", accept: "image/*", multiple: "multiple", hidden: "hidden" });
+  ui.input.addEventListener("change", function () {
+    var files = Array.prototype.slice.call(ui.input.files || []);
+    ui.input.value = "";
+    if (files.length) queueFiles(files);
+  });
+  ui.addBtn = el("button", { class: "btn", onclick: function () { ui.input.click(); } }, "Add Photos");
+  ui.status = el("p", { class: "small" }, "Pick as many photos as you like. They're shrunk automatically so they upload fast.");
+  ui.bar = el("div", { class: "bar", hidden: "hidden" }, el("div"));
+  ui.queue = el("div", { class: "queue", hidden: "hidden" });
+  ui.count = el("h2", {}, "");
+  ui.grid = el("div", { class: "grid" });
+  ui.empty = el("div", { class: "empty" }, "No photos yet. Be the first!");
+
+  app.append(
+    el("div", { class: "card" },
+      el("p", { class: "label" }, "Wedding Photos"),
+      el("h1", {}, "Hi, " + state.name + "!"),
+      el("p", {}, "Add your photos from the day. Everyone's photos show up below."),
+      ui.input, ui.addBtn, ui.status, ui.bar, ui.queue,
+      el("p", { class: "small" }, el("a", { href: "#", onclick: function (e) { e.preventDefault(); forget("wp-code"); showGate(); } }, "Not you? Start over"))
+    ),
+    el("div", {}, ui.count, ui.grid, ui.empty)
+  );
+  applyList(firstList);
+  clearInterval(state.timer);
+  state.timer = setInterval(refresh, REFRESH_SECONDS * 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden && state.name) refresh(); });
+}
+
+function refresh() {
+  if (document.hidden || !state.code) return Promise.resolve();
+  return api({ action: "list", code: state.code }).then(applyList).catch(function () {});
+}
+
+function applyList(res) {
+  if (!res || !res.ok) return;
+  var list = res.photos || [];     // newest first
+  state.photos = list;
+  // add new ones to the top, in order
+  var fresh = list.filter(function (p) { return !state.shown[p.id]; });
+  for (var i = fresh.length - 1; i >= 0; i--) addTile(fresh[i]);
+  state.shown = {};
+  list.forEach(function (p) { state.shown[p.id] = true; });
+  var n = res.total != null ? res.total : list.length;
+  ui.count.textContent = n + (n === 1 ? " photo" : " photos");
+  ui.empty.hidden = list.length > 0;
+}
+
+function addTile(p) {
+  var img = el("img", { alt: "Photo from " + p.name, loading: "lazy", src: thumb(p.id, 480) });
+  var triedAlt = false;
+  img.addEventListener("error", function () {
+    if (!triedAlt) { triedAlt = true; img.src = thumbAlt(p.id, 480); }
+  });
+  var tile = el("button", { class: "tile", "aria-label": "Open photo from " + p.name, "data-id": p.id },
+    img, el("div", { class: "by" }, p.name));
+  tile.addEventListener("click", function () { openLightbox(p.id); });
+  ui.grid.insertBefore(tile, ui.grid.firstChild);
+}
+
+/* ---------- lightbox ---------- */
+function openLightbox(id) {
+  var idx = state.photos.findIndex(function (p) { return p.id === id; });
+  if (idx < 0) return;
+  state.lbIndex = idx;
+  var img = el("img", { alt: "" });
+  var cap = el("div", { class: "cap" });
+  var box = el("div", { class: "lightbox", role: "dialog", "aria-label": "Photo" },
+    img, cap,
+    el("button", { class: "close", "aria-label": "Close", onclick: close }, "×"),
+    el("button", { class: "prev", "aria-label": "Previous photo", onclick: function () { move(1); } }, "‹"),
+    el("button", { class: "next", "aria-label": "Next photo", onclick: function () { move(-1); } }, "›"));
+  function show() {
+    var p = state.photos[state.lbIndex];
+    img.src = thumb(p.id, 1600);
+    img.onerror = function () { img.onerror = null; img.src = thumbAlt(p.id, 1600); };
+    cap.textContent = "Photo from " + p.name + "  ·  " + (state.lbIndex + 1) + " of " + state.photos.length;
+  }
+  function move(step) {   // list is newest first: "previous" = newer
+    var n = state.lbIndex - step;
+    if (n >= 0 && n < state.photos.length) { state.lbIndex = n; show(); }
+  }
+  function close() { document.removeEventListener("keydown", key); box.remove(); }
+  function key(e) {
+    if (e.key === "Escape") close();
+    else if (e.key === "ArrowLeft") move(1);
+    else if (e.key === "ArrowRight") move(-1);
+  }
+  box.addEventListener("click", function (e) { if (e.target === box) close(); });
+  document.addEventListener("keydown", key);
+  document.body.append(box);
+  show();
+}
+
+/* ---------- uploading ---------- */
+var queue = [];     // waiting
+var totals = { added: 0, done: 0 };
+
+function queueFiles(files) {
+  ui.queue.hidden = false;
+  ui.bar.hidden = false;
+  files.forEach(function (f) {
+    var row = el("div", {}, el("span", {}, f.name.length > 28 ? f.name.slice(0, 25) + "..." : f.name), el("span", {}, "Waiting"));
+    ui.queue.append(row);
+    queue.push({ file: f, row: row, status: row.lastChild, tries: 0, uid: makeId() });
+    totals.added++;
+  });
+  updateProgress();
+  pump();
+}
+
+function makeId() {
+  var s = "";
+  var chars = "abcdefghijklmnopqrstuvwxyz0123456789";
+  for (var i = 0; i < 12; i++) s += chars.charAt(Math.floor(Math.random() * chars.length));
+  return s + Date.now().toString(36);
+}
+
+function pump() {
+  while (state.uploading < PARALLEL && queue.length) {
+    var job = queue.shift();
+    state.uploading++;
+    runJob(job).then(function () {
+      state.uploading--;
+      updateProgress();
+      pump();
+    });
+  }
+}
+
+function updateProgress() {
+  var left = totals.added - totals.done;
+  ui.bar.firstChild.style.width = (totals.added ? (totals.done / totals.added * 100) : 0) + "%";
+  if (left > 0) ui.status.textContent = "Uploading... " + totals.done + " of " + totals.added + " done. Please keep this page open.";
+  else if (totals.added) ui.status.textContent = "All done! Thank you. Add more any time.";
+}
+
+function setStatus(job, text, cls) { job.status.textContent = text; job.status.className = cls || ""; }
+
+function runJob(job) {
+  setStatus(job, "Preparing...");
+  return prepare(job.file).then(function (pic) {
+    return send(job, pic);
+  }).then(function () {
+    totals.done++;
+    setStatus(job, "Added ✓", "ok");
+    refresh();
+  }).catch(function (e) {
+    totals.done++;
+    var msg = e && e.message === "decode" ? "Can't read this photo" : "Failed";
+    setStatus(job, msg, "bad");
+    if (msg === "Failed") {
+      var retry = el("button", { class: "btn ghost small", onclick: function () {
+        retry.remove();
+        job.tries = 0;
+        totals.added++;
+        queue.push(job);
+        updateProgress();
+        setStatus(job, "Waiting");
+        pump();
+      } }, "Retry");
+      job.row.append(retry);
+    }
+  });
+}
+
+function loadImage(file) {
+  return new Promise(function (resolve, reject) {
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () { URL.revokeObjectURL(url); resolve(img); };
+    img.onerror = function () { URL.revokeObjectURL(url); reject(new Error("decode")); };
+    img.src = url;
+  });
+}
+
+function prepare(file) {
+  return loadImage(file).then(function (img) {
+    var w = img.naturalWidth, h = img.naturalHeight;
+    var scale = Math.min(1, MAX_SIDE / Math.max(w, h));
+    w = Math.max(1, Math.round(w * scale));
+    h = Math.max(1, Math.round(h * scale));
+    var canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    var ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#fff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.drawImage(img, 0, 0, w, h);
+    return new Promise(function (resolve, reject) {
+      canvas.toBlob(function (blob) {
+        if (!blob) return reject(new Error("decode"));
+        var reader = new FileReader();
+        reader.onload = function () { resolve({ mime: "image/jpeg", data: String(reader.result).split(",")[1] }); };
+        reader.onerror = function () { reject(new Error("read")); };
+        reader.readAsDataURL(blob);
+      }, "image/jpeg", JPEG_QUALITY);
+    });
+  });
+}
+
+function send(job, pic) {
+  job.tries++;
+  setStatus(job, job.tries > 1 ? "Retrying..." : "Uploading...");
+  var body = JSON.stringify({ code: state.code, name: state.name, uploadId: job.uid, mime: pic.mime, data: pic.data });
+  return fetch(SCRIPT_URL, { method: "POST", headers: { "Content-Type": "text/plain;charset=utf-8" }, body: body })
+    .then(function (r) { return r.json(); })
+    .then(function (res) {
+      if (res && res.ok) return;
+      if (res && res.error === "code") { showGate("The passcode changed. Please enter it again."); throw new Error("code"); }
+      throw new Error(res && res.error ? res.error : "server");
+    })
+    .catch(function (err) {
+      if (err && err.message === "code") throw err;
+      // The upload may have worked even if the reply couldn't be read. Check the list.
+      return wasSaved(job.uid).then(function (saved) {
+        if (saved) return;
+        if (job.tries < MAX_TRIES) {
+          return new Promise(function (r) { setTimeout(r, 1500 * job.tries); }).then(function () { return send(job, pic); });
+        }
+        throw new Error("failed");
+      });
+    });
+}
+
+function wasSaved(uid) {
+  return api({ action: "list", code: state.code }).then(function (res) {
+    return !!(res && res.ok && (res.photos || []).some(function (p) { return p.uid === uid; }));
+  }).catch(function () { return false; });
+}
+
+/* ---------- start ---------- */
+(function init() {
+  if (!SCRIPT_URL) { showGate("This page isn't set up yet."); return; }
+  var n = recall("wp-name"), c = recall("wp-code");
+  if (n && c) {
+    state.name = n; state.code = c;
+    app.textContent = "Loading...";
+    api({ action: "list", code: c }).then(function (res) {
+      if (res.ok) showMain(res); else showGate();
+    }).catch(function () { showGate("Couldn't connect. Check your signal and try again."); });
+  } else {
+    showGate();
+  }
+})();
+</script>
+</body>
+</html>
